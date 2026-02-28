@@ -1,0 +1,5 @@
+rootProject.name = 'multi-tenant-poc'
+
+include 'multi-tenant-api'
+include 'multi-tenant-core'
+include 'multi-tenant-internal'

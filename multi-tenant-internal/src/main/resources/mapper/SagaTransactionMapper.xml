@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multitenant.internal.mapper.SagaTransactionMapper">
+
+    <resultMap id="sagaTransactionResultMap" type="com.multitenant.internal.entity.SagaTransactionEntity">
+        <id property="sagaId" column="SAGA_ID"/>
+        <result property="transactionType" column="TRANSACTION_TYPE"/>
+        <result property="status" column="STATUS"/>
+        <result property="sourceTenant" column="SOURCE_TENANT"/>
+        <result property="targetTenant" column="TARGET_TENANT"/>
+        <result property="contractId" column="CONTRACT_ID"/>
+        <result property="startedAt" column="STARTED_AT"/>
+        <result property="completedAt" column="COMPLETED_AT"/>
+        <result property="errorMessage" column="ERROR_MESSAGE"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="sagaTransactionResultMap">
+        SELECT SAGA_ID, TRANSACTION_TYPE, STATUS, SOURCE_TENANT, TARGET_TENANT,
+               CONTRACT_ID, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+          FROM SAGA_TRANSACTION
+         WHERE SAGA_ID = #{sagaId}
+    </select>
+
+    <select id="selectByStatus" resultMap="sagaTransactionResultMap">
+        SELECT SAGA_ID, TRANSACTION_TYPE, STATUS, SOURCE_TENANT, TARGET_TENANT,
+               CONTRACT_ID, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+          FROM SAGA_TRANSACTION
+         WHERE STATUS = #{status}
+         ORDER BY STARTED_AT DESC
+    </select>
+
+    <select id="selectByQuery" resultMap="sagaTransactionResultMap"
+            parameterType="com.multitenant.api.model.TransactionHistoryQuery">
+        SELECT SAGA_ID, TRANSACTION_TYPE, STATUS, SOURCE_TENANT, TARGET_TENANT,
+               CONTRACT_ID, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+          FROM SAGA_TRANSACTION
+         WHERE 1 = 1
+        <if test="sourceTenant != null and sourceTenant != ''">
+           AND SOURCE_TENANT = #{sourceTenant}
+        </if>
+        <if test="targetTenant != null and targetTenant != ''">
+           AND TARGET_TENANT = #{targetTenant}
+        </if>
+        <if test="contractId != null and contractId != ''">
+           AND CONTRACT_ID = #{contractId}
+        </if>
+        <if test="status != null">
+           AND STATUS = #{status.name()}
+        </if>
+        <if test="fromDate != null">
+           AND STARTED_AT &gt;= #{fromDate}
+        </if>
+        <if test="toDate != null">
+           AND STARTED_AT &lt;= #{toDate}
+        </if>
+         ORDER BY STARTED_AT DESC
+    </select>
+
+    <insert id="insert" parameterType="com.multitenant.internal.entity.SagaTransactionEntity">
+        INSERT INTO SAGA_TRANSACTION (
+            SAGA_ID, TRANSACTION_TYPE, STATUS, SOURCE_TENANT, TARGET_TENANT,
+            CONTRACT_ID, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+        ) VALUES (
+            #{sagaId}, #{transactionType}, #{status}, #{sourceTenant}, #{targetTenant},
+            #{contractId}, CURRENT_TIMESTAMP, #{completedAt}, #{errorMessage}
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE SAGA_TRANSACTION
+           SET STATUS        = #{status},
+               COMPLETED_AT  = CURRENT_TIMESTAMP,
+               ERROR_MESSAGE = #{errorMessage}
+         WHERE SAGA_ID = #{sagaId}
+    </update>
+
+</mapper>

@@ -1,0 +1,11 @@
+// multi-tenant-api: 타 컴포넌트에 제공할 인터페이스 및 DTO만 존재하는 jar
+// 순수 인터페이스 + DTO 모듈 (최소 의존성)
+
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // Spring context (인터페이스 어노테이션용)
+    compileOnly 'org.springframework:spring-context'
+}

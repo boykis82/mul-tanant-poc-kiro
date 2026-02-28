@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multitenant.internal.mapper.ReplicationConfigMapper">
+
+    <resultMap id="replicationConfigResultMap" type="com.multitenant.internal.entity.ReplicationConfigEntity">
+        <id property="configId" column="CONFIG_ID"/>
+        <result property="tableName" column="TABLE_NAME"/>
+        <result property="replOrder" column="REPL_ORDER"/>
+        <result property="filterCondition" column="FILTER_CONDITION"/>
+        <result property="pkColumns" column="PK_COLUMNS"/>
+        <result property="parentTable" column="PARENT_TABLE"/>
+        <result property="parentFkColumn" column="PARENT_FK_COLUMN"/>
+        <result property="isActive" column="IS_ACTIVE"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="replicationConfigResultMap">
+        SELECT CONFIG_ID, TABLE_NAME, REPL_ORDER, FILTER_CONDITION, PK_COLUMNS,
+               PARENT_TABLE, PARENT_FK_COLUMN, IS_ACTIVE, CREATED_AT, UPDATED_AT
+          FROM REPL_CONFIG
+         ORDER BY REPL_ORDER
+    </select>
+
+    <select id="selectById" resultMap="replicationConfigResultMap">
+        SELECT CONFIG_ID, TABLE_NAME, REPL_ORDER, FILTER_CONDITION, PK_COLUMNS,
+               PARENT_TABLE, PARENT_FK_COLUMN, IS_ACTIVE, CREATED_AT, UPDATED_AT
+          FROM REPL_CONFIG
+         WHERE CONFIG_ID = #{configId}
+    </select>
+
+    <select id="selectActiveRules" resultMap="replicationConfigResultMap">
+        SELECT CONFIG_ID, TABLE_NAME, REPL_ORDER, FILTER_CONDITION, PK_COLUMNS,
+               PARENT_TABLE, PARENT_FK_COLUMN, IS_ACTIVE, CREATED_AT, UPDATED_AT
+          FROM REPL_CONFIG
+         WHERE IS_ACTIVE = 'Y'
+         ORDER BY REPL_ORDER
+    </select>
+
+    <insert id="insert" parameterType="com.multitenant.internal.entity.ReplicationConfigEntity">
+        INSERT INTO REPL_CONFIG (
+            CONFIG_ID, TABLE_NAME, REPL_ORDER, FILTER_CONDITION, PK_COLUMNS,
+            PARENT_TABLE, PARENT_FK_COLUMN, IS_ACTIVE, CREATED_AT, UPDATED_AT
+        ) VALUES (
+            #{configId}, #{tableName}, #{replOrder}, #{filterCondition}, #{pkColumns},
+            #{parentTable}, #{parentFkColumn}, #{isActive}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="update" parameterType="com.multitenant.internal.entity.ReplicationConfigEntity">
+        UPDATE REPL_CONFIG
+           SET TABLE_NAME       = #{tableName},
+               REPL_ORDER       = #{replOrder},
+               FILTER_CONDITION = #{filterCondition},
+               PK_COLUMNS       = #{pkColumns},
+               PARENT_TABLE     = #{parentTable},
+               PARENT_FK_COLUMN = #{parentFkColumn},
+               IS_ACTIVE        = #{isActive},
+               UPDATED_AT       = CURRENT_TIMESTAMP
+         WHERE CONFIG_ID = #{configId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM REPL_CONFIG WHERE CONFIG_ID = #{configId}
+    </delete>
+
+</mapper>

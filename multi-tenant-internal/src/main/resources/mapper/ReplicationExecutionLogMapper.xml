@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multitenant.internal.mapper.ReplicationExecutionLogMapper">
+
+    <resultMap id="executionLogResultMap" type="com.multitenant.internal.entity.ReplicationExecutionLogEntity">
+        <id property="executionId" column="EXECUTION_ID"/>
+        <result property="sagaId" column="SAGA_ID"/>
+        <result property="operationType" column="OPERATION_TYPE"/>
+        <result property="sourceTenant" column="SOURCE_TENANT"/>
+        <result property="targetTenant" column="TARGET_TENANT"/>
+        <result property="contractId" column="CONTRACT_ID"/>
+        <result property="tableName" column="TABLE_NAME"/>
+        <result property="recordCount" column="RECORD_COUNT"/>
+        <result property="status" column="STATUS"/>
+        <result property="startedAt" column="STARTED_AT"/>
+        <result property="completedAt" column="COMPLETED_AT"/>
+        <result property="errorMessage" column="ERROR_MESSAGE"/>
+    </resultMap>
+
+    <select id="selectBySagaId" resultMap="executionLogResultMap">
+        SELECT EXECUTION_ID, SAGA_ID, OPERATION_TYPE, SOURCE_TENANT, TARGET_TENANT,
+               CONTRACT_ID, TABLE_NAME, RECORD_COUNT, STATUS, STARTED_AT,
+               COMPLETED_AT, ERROR_MESSAGE
+          FROM REPL_EXECUTION_LOG
+         WHERE SAGA_ID = #{sagaId}
+         ORDER BY STARTED_AT
+    </select>
+
+    <select id="selectByContractId" resultMap="executionLogResultMap">
+        SELECT EXECUTION_ID, SAGA_ID, OPERATION_TYPE, SOURCE_TENANT, TARGET_TENANT,
+               CONTRACT_ID, TABLE_NAME, RECORD_COUNT, STATUS, STARTED_AT,
+               COMPLETED_AT, ERROR_MESSAGE
+          FROM REPL_EXECUTION_LOG
+         WHERE CONTRACT_ID = #{contractId}
+         ORDER BY STARTED_AT DESC
+    </select>
+
+    <insert id="insert" parameterType="com.multitenant.internal.entity.ReplicationExecutionLogEntity">
+        INSERT INTO REPL_EXECUTION_LOG (
+            EXECUTION_ID, SAGA_ID, OPERATION_TYPE, SOURCE_TENANT, TARGET_TENANT,
+            CONTRACT_ID, TABLE_NAME, RECORD_COUNT, STATUS, STARTED_AT,
+            COMPLETED_AT, ERROR_MESSAGE
+        ) VALUES (
+            #{executionId}, #{sagaId}, #{operationType}, #{sourceTenant}, #{targetTenant},
+            #{contractId}, #{tableName}, #{recordCount}, #{status}, CURRENT_TIMESTAMP,
+            #{completedAt}, #{errorMessage}
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE REPL_EXECUTION_LOG
+           SET STATUS        = #{status},
+               RECORD_COUNT  = #{recordCount},
+               COMPLETED_AT  = CURRENT_TIMESTAMP,
+               ERROR_MESSAGE = #{errorMessage}
+         WHERE EXECUTION_ID = #{executionId}
+    </update>
+
+</mapper>

@@ -1,0 +1,29 @@
+// multi-tenant-core: api 인터페이스 구현체가 존재하는 jar
+// bootjar에서 import하여 사용
+
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // 모듈 의존성: core → api
+    api project(':multi-tenant-api')
+
+    // 모듈 의존성: core → internal (매퍼, 엔티티 접근)
+    implementation project(':multi-tenant-internal')
+
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter'
+
+    // MyBatis
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.0'
+
+    // Oracle JDBC
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc17'
+
+    // Spring JDBC (for DataSource, transaction management)
+    implementation 'org.springframework:spring-jdbc'
+
+    // Spring Web (REST API 컨트롤러 및 RestClient)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+}

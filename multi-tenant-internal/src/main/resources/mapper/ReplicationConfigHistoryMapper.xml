@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multitenant.internal.mapper.ReplicationConfigHistoryMapper">
+
+    <resultMap id="configHistoryResultMap" type="com.multitenant.internal.entity.ReplicationConfigHistoryEntity">
+        <id property="historyId" column="HISTORY_ID"/>
+        <result property="configId" column="CONFIG_ID"/>
+        <result property="changeType" column="CHANGE_TYPE"/>
+        <result property="beforeValue" column="BEFORE_VALUE"/>
+        <result property="afterValue" column="AFTER_VALUE"/>
+        <result property="changedBy" column="CHANGED_BY"/>
+        <result property="changedAt" column="CHANGED_AT"/>
+    </resultMap>
+
+    <select id="selectByConfigId" resultMap="configHistoryResultMap">
+        SELECT HISTORY_ID, CONFIG_ID, CHANGE_TYPE, BEFORE_VALUE, AFTER_VALUE,
+               CHANGED_BY, CHANGED_AT
+          FROM REPL_CONFIG_HISTORY
+         WHERE CONFIG_ID = #{configId}
+         ORDER BY CHANGED_AT DESC
+    </select>
+
+    <select id="selectByTableName" resultMap="configHistoryResultMap">
+        SELECT h.HISTORY_ID, h.CONFIG_ID, h.CHANGE_TYPE, h.BEFORE_VALUE, h.AFTER_VALUE,
+               h.CHANGED_BY, h.CHANGED_AT
+          FROM REPL_CONFIG_HISTORY h
+          JOIN REPL_CONFIG c ON h.CONFIG_ID = c.CONFIG_ID
+         WHERE c.TABLE_NAME = #{tableName}
+         ORDER BY h.CHANGED_AT DESC
+    </select>
+
+    <insert id="insert" parameterType="com.multitenant.internal.entity.ReplicationConfigHistoryEntity">
+        INSERT INTO REPL_CONFIG_HISTORY (
+            HISTORY_ID, CONFIG_ID, CHANGE_TYPE, BEFORE_VALUE, AFTER_VALUE,
+            CHANGED_BY, CHANGED_AT
+        ) VALUES (
+            #{historyId}, #{configId}, #{changeType}, #{beforeValue}, #{afterValue},
+            #{changedBy}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+</mapper>

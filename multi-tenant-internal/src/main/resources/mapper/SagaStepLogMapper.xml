@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multitenant.internal.mapper.SagaStepLogMapper">
+
+    <resultMap id="sagaStepLogResultMap" type="com.multitenant.internal.entity.SagaStepLogEntity">
+        <id property="stepLogId" column="STEP_LOG_ID"/>
+        <result property="sagaId" column="SAGA_ID"/>
+        <result property="stepName" column="STEP_NAME"/>
+        <result property="stepOrder" column="STEP_ORDER"/>
+        <result property="targetTenant" column="TARGET_TENANT"/>
+        <result property="status" column="STATUS"/>
+        <result property="retryCount" column="RETRY_COUNT"/>
+        <result property="startedAt" column="STARTED_AT"/>
+        <result property="completedAt" column="COMPLETED_AT"/>
+        <result property="errorMessage" column="ERROR_MESSAGE"/>
+    </resultMap>
+
+    <select id="selectBySagaId" resultMap="sagaStepLogResultMap">
+        SELECT STEP_LOG_ID, SAGA_ID, STEP_NAME, STEP_ORDER, TARGET_TENANT,
+               STATUS, RETRY_COUNT, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+          FROM SAGA_STEP_LOG
+         WHERE SAGA_ID = #{sagaId}
+         ORDER BY STEP_ORDER
+    </select>
+
+    <insert id="insert" parameterType="com.multitenant.internal.entity.SagaStepLogEntity">
+        INSERT INTO SAGA_STEP_LOG (
+            STEP_LOG_ID, SAGA_ID, STEP_NAME, STEP_ORDER, TARGET_TENANT,
+            STATUS, RETRY_COUNT, STARTED_AT, COMPLETED_AT, ERROR_MESSAGE
+        ) VALUES (
+            #{stepLogId}, #{sagaId}, #{stepName}, #{stepOrder}, #{targetTenant},
+            #{status}, #{retryCount}, #{startedAt}, #{completedAt}, #{errorMessage}
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE SAGA_STEP_LOG
+           SET STATUS        = #{status},
+               RETRY_COUNT   = #{retryCount},
+               COMPLETED_AT  = CURRENT_TIMESTAMP,
+               ERROR_MESSAGE = #{errorMessage}
+         WHERE STEP_LOG_ID = #{stepLogId}
+    </update>
+
+</mapper>
